@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import zipfile
 from pathlib import Path
 
 from . import importers, plan, report
@@ -33,7 +34,10 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         entries = importers.load(a.export, a.format)
-    except (importers.ExportError, OSError, UnicodeError) as err:
+    except RecursionError:
+        print("error: the file is nested too deeply to be a vault export", file=sys.stderr)
+        return 2
+    except (ValueError, OSError, zipfile.BadZipFile) as err:      # ExportError is a ValueError
         print(f"error: {err}", file=sys.stderr)
         return 2
     keep = set(a.keep.read_text(encoding="utf-8").splitlines()) if a.keep else set()

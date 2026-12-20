@@ -218,3 +218,11 @@ def test_output_never_overwrites_export(tmp_path):
 def test_mask():
     assert report.mask("sample@example.com") == "sa••••@example.com"
     assert report.mask("ab") == "••"
+
+
+def test_hostile_inputs_fail_cleanly(tmp_path):
+    deep = "{" + '"a":[' * 100000 + "]" * 100000 + "}"
+    assert cli.main([str(write(tmp_path, "deep.json", deep))]) == 2
+    bad_zip = zipped({"export.data": "{not json"})
+    assert cli.main([str(write(tmp_path, "bad.1pux", bad_zip))]) == 2
+    assert cli.main([str(tmp_path / "missing.json")]) == 2
