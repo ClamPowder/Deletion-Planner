@@ -1,0 +1,28 @@
+name: sync deletion directory
+on:
+  schedule:
+    - cron: "37 13 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/ClamPowder/Account-Deletions/main/dist/accounts.json -o deletion_planner/data/accounts.json
+          python -c "import json; assert json.load(open('deletion_planner/data/accounts.json'))['sites']"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest && python -m pytest -q
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync-directory
+          title: "Sync Account Deletions directory"
+          commit-message: "Sync Account Deletions directory"
+          body: Latest dist/accounts.json from ClamPowder/Account-Deletions.
+          delete-branch: true
+          author: "ClamPowder <288717577+ClamPowder@users.noreply.github.com>"
+          committer: "ClamPowder <288717577+ClamPowder@users.noreply.github.com>"

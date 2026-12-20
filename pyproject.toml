@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deletion-planner"
+version = "0.1.0"
+description = "Turn a password-manager export into a ranked list of accounts to delete. Local only."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+deletion-planner = "deletion_planner.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["deletion_planner*"]
+
+[tool.setuptools.package-data]
+deletion_planner = ["data/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

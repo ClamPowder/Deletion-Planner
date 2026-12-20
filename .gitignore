@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+# never commit a real export or a generated plan
+*.1pux
+*export*.csv
+*export*.json
+*export*.zip
+deletion-plan.*
+!tests/fixtures/**
